@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New Chapter</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+    :root {
+      --bg-dark: #0e0d12;
+      --card-bg: rgba(24, 22, 30, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #f3a698;
+      --accent-soft: #f8e1e7;
+      --gold: #e5c675;
+      --success: #8ce0b0;
+      --text-main: #f5f2f7;
+      --text-muted: #b8b2c0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d1824 0%, #0d0c11 100%);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 90px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* نقط إضاءة هادية في الخلفية */
+    .floating-lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .light-particle {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 200, 0.9) 0%, rgba(229, 198, 117, 0) 70%);
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.45; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+
+    /* شريط التقدم العلوي */
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      margin-bottom: 14px;
+      z-index: 2;
+      display: none;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* الكارت الأساسي لكل خطوة */
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 22px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+      display: none;
+      animation: fadeIn 0.55s ease forwards;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2.section-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .en-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      line-height: 1.55;
+      color: var(--accent-soft);
+      direction: ltr;
+    }
+
+    /* شاشة القفل */
+    .lock-input {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 22px 0 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.38);
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 2px;
+      direction: ltr;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(243, 166, 152, 0.28);
+    }
+
+    .error-msg {
+      color: #ff9a9e;
+      font-size: 0.85rem;
+      min-height: 22px;
+      margin-top: 8px;
+    }
+
+    /* الأزرار */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f6b0a3, #df9188);
+      color: #18131a;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(243, 166, 152, 0.28);
+    }
+
+    .btn-secondary {
+      padding: 13px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .divider {
+      width: 55px;
+      height: 1px;
+      background: rgba(243, 166, 152, 0.45);
+      margin: 18px auto;
+    }
+
+    /* كارت المسح (Scratch Card) */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(229, 198, 117, 0.45);
+      background: rgba(15, 14, 20, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 18px;
+    }
+
+    .scratch-secret {
+      font-size: 0.96rem;
+      line-height: 1.85;
+      color: #f6f1f5;
+      text-align: center;
+      z-index: 1;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: pointer;
+      transition: opacity 0.6s ease;
+    }
+
+    .reveal-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* ظرف الجواب التفاعلي */
+    .envelope-wrap {
+      width: 240px;
+      height: 160px;
+      margin: 85px auto 20px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .envelope-body {
+      width: 100%;
+      height: 100%;
+      background: #463a4c;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid transparent;
+      border-right: 120px solid transparent;
+      border-top: 85px solid #6b5873;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 3;
+    }
+
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-hint {
+      z-index: 2;
+      font-size: 0.9rem;
+      color: var(--accent-soft);
+      margin-top: 40px;
+    }
+
+    .letter-img-box {
+      display: none;
+      margin-top: 16px;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .letter-img-box.show {
+      display: block;
+    }
+
+    /* الصور كاملة بدون قص */
+    .full-img {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.25);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .photo-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .photo-caption {
+      margin-top: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      color: var(--accent-soft);
+      direction: ltr;
+    }
+
+    /* العداد */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .counter-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 4px;
+    }
+
+    .counter-num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      direction: ltr;
+    }
+
+    .counter-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* رحلة الـ 6 سنين */
+    .years-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 18px 0;
+      overflow-x: auto;
+      padding: 6px 2px;
+      direction: ltr;
+    }
+
+    .year-circle {
+      min-width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .year-circle.active {
+      background: linear-gradient(135deg, #f6b0a3, #df9188);
+      color: #18131a;
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(243, 166, 152, 0.45);
+      transform: scale(1.06);
+    }
+
+    .year-msg-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px 16px;
+      min-height: 115px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      direction: ltr;
+    }
+
+    .year-msg-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .year-msg-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      line-height: 1.5;
+      color: #f3eff7;
+    }
+
+    /* الأسئلة التفاعلية */
+    .quiz-q {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 10px 0 16px;
+      color: #fff;
+      line-height: 1.5;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(140, 224, 176, 0.18);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(255, 154, 158, 0.12);
+      border-color: rgba(255, 154, 158, 0.5);
+      color: #ffb8bb;
+    }
+
+    .quiz-reply {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-soft);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    /* الاختيارات الهادية */
+    .choice-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+      transition: 0.3s;
+      text-align: right;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .choice-item.selected {
+      border: 1px solid var(--gold);
+      background: rgba(229, 198, 117, 0.12);
+      box-shadow: 0 0 18px rgba(229, 198, 117, 0.18);
+    }
+
+    .choice-badge {
+      flex-shrink: 0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--gold);
+    }
+
+    .choice-item.selected .choice-badge {
+      background: var(--gold);
+      color: #161412;
+    }
+
+    .choice-note {
+      min-height: 24px;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .final-box {
+      margin-top: 20px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(243, 166, 152, 0.28);
+      background: rgba(243, 166, 152, 0.06);
+      direction: ltr;
+    }
+
+    /* زر الأغنية العائم */
+    .music-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 18, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 40px;
+      padding: 8px 18px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 99;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: #fff;
+    }
+
+    /* نافذة تكبير الصور */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 92vh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نقط إضاءة هادية في الخلفية -->
+  <div class="floating-lights" id="lightsContainer"></div>
+
+  <!-- ملف الصوت (سيرة الحب) -->
+  <audio id="bgMusic" src="song.mp3" preload="auto" playsinline></audio>
+
+  <!-- شريط التقدم -->
+  <div class="top-bar" id="topBar">
+    <div class="progress-info">
+      <span id="stepCounter">1 / 8</span>
+      <span>سيرة الحب ♪</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- 1. شاشة القفل -->
+  <div class="card active" id="step0">
+    <p class="en-quote">Some doors only open with a quiet truth</p>
+    <input type="password" class="lock-input" id="passwordInput" placeholder="Enter password" autocomplete="off" />
+    <button class="btn-primary" style="width:100%;" onclick="unlockApp()">Unlock</button>
+    <p class="error-msg" id="errorMsg"></p>
+  </div>
+
+  <!-- 2. شاشة الترحيب -->
+  <div class="card" id="step1">
+    <div class="divider"></div>
+    <p class="en-quote" style="font-size:1.65rem;">
+      Glad you opened this.<br />
+      Leave the past outside, and read with a calm heart
+    </p>
+    <div class="divider"></div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goToStep(2)">ابدأ ←</button>
+    </div>
+  </div>
+
+  <!-- 3. امسح وشوف الرسالة (Scratch Card) -->
+  <div class="card" id="step2">
+    <h2 class="section-title">امسح وشوف الرسالة</h2>
+    <p class="subtitle">حرّك صوبعك على المستطيل الدهبي عشان يبان اللي تحته</p>
+
+    <div class="scratch-box">
+      <div class="scratch-secret">
+        كل سنة وإنت طيب يا محمود.<br />
+        لو هتكلم معاك بصراحة تامة قبل ما 2027 تبدأ—أنا لسه بحبك جداً وفعلاً واحشني. حتى وسط الصمت ده كله، عمرك ما بطّلت تكون أقرب حد لقلبي. أنا عارفة إني وجعتك، ومش بستهين بده أبداً، وكان نفسي لو يرجع بيا الوقت وأتعامل معاك باللطف والهدوء اللي تستاهله.<br /><br />
+        وجودك في حياتي أغلى بكتير من أي كلام يتكتب على شاشة. بحب شخصيتك، وفخورة بكل خطوة بتتعب عشانها، ولسه بدعيلك من كل قلبي. مش هفرض عليك أي حاجة—بس كان نفسي تبدأ سنتك الجديدة وإنت عارف إنك محبوب بصدق، ومفتقد فعلاً، ودايماً تستاهل أجمل حاجة في الدنيا. لا سقف لطموحك أبداً. ❤️
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <button class="reveal-link" onclick="revealScratch()">أو دوس هنا لإظهارها فوراً</button>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(1)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(3)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 4. جواب من القلب -->
+  <div class="card" id="step3">
+    <h2 class="section-title">جواب من القلب</h2>
+    <p class="subtitle">دوس على الظرف عشان تفتح الجواب</p>
+
+    <div class="envelope-wrap" id="envelope" onclick="openEnvelope()">
+      <div class="envelope-flap"></div>
+      <div class="envelope-body">
+        <span class="envelope-hint">اضغط هنا للفتح ✉️</span>
+      </div>
+    </div>
+
+    <div class="letter-img-box" id="letterImgBox">
+      <img src="letter.jpeg" alt="جواب بخط الإيد" class="full-img" onclick="openLightbox(this.src)" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(2)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(4)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 5. العداد -->
+  <div class="card" id="step4">
+    <h2 class="section-title">الوقت اللي عدى</h2>
+    <p class="subtitle">من بداية 2022 لحد اللحظة دي</p>
+
+    <div class="counter-grid">
+      <div class="counter-item">
+        <div class="counter-num" id="days">0</div>
+        <div class="counter-label">يوم</div>
+      </div>
+      <div class="counter-item">
+        <div class="counter-num" id="hours">0</div>
+        <div class="counter-label">ساعة</div>
+      </div>
+      <div class="counter-item">
+        <div class="counter-num" id="minutes">0</div>
+        <div class="counter-label">دقيقة</div>
+      </div>
+      <div class="counter-item">
+        <div class="counter-num" id="seconds">0</div>
+        <div class="counter-label">ثانية</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(3)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(5)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 6. رحلة الـ 6 سنين -->
+  <div class="card" id="step5">
+    <h2 class="section-title">رحلة الـ 6 سنين</h2>
+    <p class="subtitle">دوس على كل سنة وشوف كلمة صغيرة عنها</p>
+
+    <div class="years-row" id="yearsRow"></div>
+
+    <div class="year-msg-box">
+      <div class="year-msg-title" id="yearMsgTitle"></div>
+      <div class="year-msg-text" id="yearMsgText"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(4)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(6)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 7. الصورتين وكلامهم -->
+  <div class="card" id="step6">
+    <h2 class="section-title">ذكريات وصور</h2>
+    <p class="subtitle">دوس على أي صورة لو حابب تكبرها</p>
+
+    <div class="photo-card">
+      <img src="pic1.jpg" alt="Memory 1" class="full-img" onclick="openLightbox(this.src)" />
+      <p class="photo-caption">Proud of every hard day you put in. No ceiling to your ambition🤍</p>
+    </div>
+
+    <div class="photo-card">
+      <img src="pic2.jpg" alt="Memory 2" class="full-img" onclick="openLightbox(this.src)" />
+      <p class="photo-caption">A memory I'll always keep warmly. — [28/10/2026]</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(5)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(7)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 8. الأسئلة التفاعلية -->
+  <div class="card" id="step7">
+    <h2 class="section-title">أسئلة خفيفة</h2>
+    <p class="subtitle" id="quizCount">سؤال 1 من 4</p>
+
+    <div class="quiz-q" id="quizQuestion"></div>
+    <div id="quizOptions"></div>
+    <div class="quiz-reply" id="quizReply"></div>
+
+    <button class="btn-secondary" id="nextQuizBtn" style="width:100%; margin-top:12px; display:none;" onclick="nextQuestion()">السؤال اللي بعده ←</button>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(6)">رجوع</button>
+      <button class="btn-primary" onclick="goToStep(8)">الخطوة الجاية ←</button>
+    </div>
+  </div>
+
+  <!-- 9. اختيارات البداية الجديدة والرسالة الختامية -->
+  <div class="card" id="step8">
+    <h2 class="section-title" style="font-size:1.25rem; line-height:1.5;">لو حابب نبدأ صفحة جديدة بهدوء، اختار اللي يريحك</h2>
+    <p class="subtitle"></p>
+
+    <div class="choice-item" onclick="selectChoice(this)">
+      <span>1. نتكلم بهدوء لما تكون جاهز.</span>
+      <span class="choice-badge">اختار</span>
+    </div>
+
+    <div class="choice-item" onclick="selectChoice(this)">
+      <span>2. بداية جديدة لـ 2027 — من غير ضغط، بصراحة بس.</span>
+      <span class="choice-badge">اختار</span>
+    </div>
+
+    <div class="choice-item" onclick="selectChoice(this)">
+      <span>3. مكالمة سريعة أو قعدة هادية قريب، ونصفي القلوب.</span>
+      <span class="choice-badge">اختار</span>
+    </div>
+
+    <p class="choice-note" id="choiceNote"></p>
+
+    <div class="final-box">
+      <p class="en-quote" style="font-size:1.25rem; color:#f8e1e7;">
+        Stay safe, stay kind to yourself, and keep shining. — Yasmin🤍🌼
+      </p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(7)">رجوع</button>
+    </div>
+  </div>
+
+  <!-- زر الأغنية العائم -->
+  <div class="music-bar" id="musicBar" onclick="toggleMusic()">
+    <span id="musicIcon">⏸</span>
+    <span id="musicStatus">سيرة الحب</span>
+  </div>
+
+  <!-- نافذة تكبير الصور -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Full View" />
+  </div>
+
+  <script>
+    const START_TIME_SECONDS = 180; // الدقيقة الثالثة
+    const TOTAL_STEPS = 8;
+    const bgMusic = document.getElementById("bgMusic");
+    let isPlaying = false;
+    let scratchInitialized = false;
+
+    // نقط إضاءة هادية في الخلفية
+    const lightsContainer = document.getElementById("lightsContainer");
+    for (let i = 0; i < 20; i++) {
+      const dot = document.createElement("div");
+      dot.className = "light-particle";
+      const size = 4 + Math.random() * 8;
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.left = Math.random() * 100 + "vw";
+      dot.style.animationDuration = 10 + Math.random() * 10 + "s";
+      dot.style.animationDelay = Math.random() * 8 + "s";
+      lightsContainer.appendChild(dot);
+    }
+
+    // التحقق من الباسورد
+    const passwordInput = document.getElementById("passwordInput");
+    passwordInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    function unlockApp() {
+      const val = passwordInput.value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+
+      if (val === "20/6/2004" || val === "20/06/2004") {
+        errorMsg.textContent = "";
+        startMusicFromMinute3();
+        document.getElementById("topBar").style.display = "block";
+        document.getElementById("musicBar").style.display = "flex";
+        goToStep(1);
+      } else {
+        errorMsg.textContent = "Not quite... try again.";
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    }
+
+    // تشغيل الأغنية من الدقيقة التالتة وتوافقها مع الآيفون والأندرويد
+    function startMusicFromMinute3() {
+      try {
+        bgMusic.currentTime = START_TIME_SECONDS;
+      } catch (e) {}
+
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if (Math.abs(bgMusic.currentTime - START_TIME_SECONDS) > 3) {
+            bgMusic.currentTime = START_TIME_SECONDS;
+          }
+          isPlaying = true;
+          document.getElementById("musicIcon").textContent = "⏸";
+        }).catch(() => {
+          isPlaying = false;
+          document.getElementById("musicIcon").textContent = "▶";
+        });
+      }
+
+      bgMusic.addEventListener("ended", () => {
+        bgMusic.currentTime = START_TIME_SECONDS;
+        bgMusic.play();
+      });
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        if (bgMusic.currentTime < START_TIME_SECONDS) {
+          bgMusic.currentTime = START_TIME_SECONDS;
+        }
+        bgMusic.play();
+        isPlaying = true;
+        document.getElementById("musicIcon").textContent = "⏸";
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        document.getElementById("musicIcon").textContent = "▶";
+      }
+    }
+
+    // التنقل بين الخطوات
+    function goToStep(stepNum) {
+      document.querySelectorAll(".card").forEach((c) => c.classList.remove("active"));
+      document.getElementById("step" + stepNum).classList.add("active");
+
+      const displayNum = Math.min(stepNum, TOTAL_STEPS);
+      document.getElementById("stepCounter").textContent = `${displayNum} / ${TOTAL_STEPS}`;
+      document.getElementById("progressFill").style.width = `${(displayNum / TOTAL_STEPS) * 100}%`;
+
+      if (stepNum === 2 && !scratchInitialized) {
+        setTimeout(initScratchCard, 120);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // كارت المسح (Scratch Card)
+    function initScratchCard() {
+      scratchInitialized = true;
+      const canvas = document.getElementById("scratchCanvas");
+      const box = canvas.parentElement;
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = box.offsetWidth;
+      canvas.height = box.offsetHeight;
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#d4af37");
+      grad.addColorStop(0.5, "#f3dc8c");
+      grad.addColorStop(1, "#c59d2f");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#3a2e08";
+      ctx.font = "bold 18px Cairo";
+      ctx.textAlign = "center";
+      ctx.fillText("امسح هنا عشان تشوف الرسالة ✨", canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+
+      function scratch(x, y) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      canvas.addEventListener("mousedown", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+      canvas.addEventListener("mousemove", (e) => { if (isDrawing) { const p = getPos(e); scratch(p.x, p.y); } });
+      window.addEventListener("mouseup", () => { isDrawing = false; });
+
+      canvas.addEventListener("touchstart", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => { if (isDrawing) { e.preventDefault(); const p = getPos(e); scratch(p.x, p.y); } }, { passive: false });
+      window.addEventListener("touchend", () => { isDrawing = false; });
+    }
+
+    function revealScratch() {
+      const canvas = document.getElementById("scratchCanvas");
+      canvas.style.opacity = "0";
+      setTimeout(() => { canvas.style.display = "none"; }, 550);
+    }
+
+    // فتح الظرف
+    function openEnvelope() {
+      const env = document.getElementById("envelope");
+      env.classList.add("open");
+      setTimeout(() => {
+        document.getElementById("letterImgBox").classList.add("show");
+      }, 450);
+    }
+
+    // العداد من بداية 2022
+    const startDate = new Date("2022-01-01T00:00:00").getTime();
+    function updateCounter() {
+      const now = new Date().getTime();
+      const diff = Math.max(0, now - startDate);
+      document.getElementById("days").textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById("hours").textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById("minutes").textContent = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById("seconds").textContent = Math.floor((diff / 1000) % 60);
+    }
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    // رحلة الـ 6 سنين
+    const yearsData = [
+      { year: "2022", title: "2022", text: "The year a simple hello quietly turned into the most meaningful chapter of my life." },
+      { year: "2023", title: "2023", text: "A year full of small moments that felt ordinary back then, and priceless now. I’m grateful for every laugh we didn’t realize we were saving." },
+      { year: "2024", title: "2024", text: "Through busy days and quiet nights, you were still my favorite comfort." },
+      { year: "2025", title: "2025", text: "Not every chapter is easy, yet the good in you always stood out. Some people remain worth respecting, no matter how busy life gets." },
+      { year: "2026", title: "2026", text: "Even with the distance and silence, I never stopped wishing you calm days and real peace. Maturity means knowing how to hold good memories gently" },
+      { year: "2027", title: "2027", text: "A fresh page, open skies, and endless prayers for your peace. No ceiling to your ambition." }
+    ];
+
+    const yearsRow = document.getElementById("yearsRow");
+    yearsData.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "year-circle" + (idx === 0 ? " active" : "");
+      btn.textContent = item.year;
+      btn.onclick = () => selectYear(idx);
+      yearsRow.appendChild(btn);
+    });
+
+    function selectYear(index) {
+      document.querySelectorAll(".year-circle").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+      document.getElementById("yearMsgTitle").textContent = yearsData[index].title;
+      document.getElementById("yearMsgText").textContent = yearsData[index].text;
+    }
+    selectYear(0);
+
+    // الأسئلة التفاعلية الـ 4
+    const quizData = [
+      {
+        q: "1. إيه أكتر حاجة عمرها ما بتتغير فيك؟",
+        options: ["قلبك الهادي", "طموحك", "جدعنتك ووفاءك", "كل اللي فات"],
+        correctIndex: 3,
+        rightReply: "بالظبط، كل اللي فات ده هو اللي بيميزك فعلاً ✅",
+        wrongReply: "كل ده فيك فعلاً.. جرب تختار إجابة تانية 🙂"
+      },
+      {
+        q: "2. أنهي سنة كانت أحلى بداية غير متوقعة لينا؟",
+        options: ["2022", "2023", "2024", "2025"],
+        correctIndex: 0,
+        rightReply: "2022.. بداية ما تتنسيش أبداً ✅",
+        wrongReply: "لأ، ارجع لورا شوية للبداية الحقيقية 🙂"
+      },
+      {
+        q: "3. إيه أحلى جملة تاخدها معاك لسنة 2027؟",
+        options: ["ما تبصش وراك", "لا سقف لطموحك", "خدها واحدة واحدة", "خليك بسيط"],
+        correctIndex: 1,
+        rightReply: "لا سقف لطموحك أبداً ✅",
+        wrongReply: "حلوة برضه، بس في جملة بتليق بيك أكتر 🙂"
+      },
+      {
+        q: "4. تعرف قد إيه إنت متقدّر بجد؟",
+        options: ["يمكن شوية", "أكتر مما تتخيل"],
+        correctIndex: 1,
+        rightReply: "بجد أكتر مما تتخيل بكتير 🤍",
+        wrongReply: "لأ طبعاً، أكتر بكتير من شوية 🙂"
+      }
+    ];
+
+    let currentQ = 0;
+    function renderQuiz() {
+      const item = quizData[currentQ];
+      document.getElementById("quizCount").textContent = `سؤال ${currentQ + 1} من ${quizData.length}`;
+      document.getElementById("quizQuestion").textContent = item.q;
+      const optBox = document.getElementById("quizOptions");
+      optBox.innerHTML = "";
+      document.getElementById("quizReply").style.display = "none";
+      document.getElementById("nextQuizBtn").style.display = "none";
+
+      item.options.forEach((optText, idx) => {
+        const b = document.createElement("button");
+        b.className = "quiz-opt";
+        b.textContent = optText;
+        b.onclick = () => {
+          const reply = document.getElementById("quizReply");
+          document.querySelectorAll(".quiz-opt").forEach((el) => el.classList.remove("correct", "wrong"));
+
+          if (idx === item.correctIndex) {
+            b.classList.add("correct");
+            reply.textContent = item.rightReply;
+            reply.style.display = "block";
+            if (currentQ < quizData.length - 1) {
+              document.getElementById("nextQuizBtn").style.display = "block";
+            }
+          } else {
+            b.classList.add("wrong");
+            reply.textContent = item.wrongReply;
+            reply.style.display = "block";
+          }
+        };
+        optBox.appendChild(b);
+      });
+    }
+
+    function nextQuestion() {
+      if (currentQ < quizData.length - 1) {
+        currentQ++;
+        renderQuiz();
+      }
+    }
+    renderQuiz();
+
+    // الاختيار الهادئ
+    function selectChoice(el) {
+      document.querySelectorAll(".choice-item").forEach((c) => {
+        c.classList.remove("selected");
+        c.querySelector(".choice-badge").textContent = "اختار";
+      });
+      el.classList.add("selected");
+      el.querySelector(".choice-badge").textContent = "تم ✓";
+      document.getElementById("choiceNote").textContent = "ابعتلي اسكرين لما تكون جاهز — براحتك خالص.";
+    }
+
+    // تكبير الصور
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+  </script>
+
+</body>
+</html>
